@@ -1,0 +1,216 @@
+// CBS Family Business Club — data model
+// Local dev runs on SQLite (zero setup). For prod, switch provider to "postgresql"
+// and DATABASE_URL to a Neon/Supabase/Vercel Postgres URL.
+//
+// Enums are stored as strings so the same schema works on both engines; the
+// allowed values live in lib/categories.ts and the *_VALUES constants below.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  name         String?
+  image        String?
+  role         String    @default("VIEWER") // VIEWER | EDITOR | ADMIN — see lib/roles.ts
+  cbsClassYear Int?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  rsvps        Rsvp[]
+  submissions  Submission[] @relation("Submitter")
+  uploaded     Resource[]
+  accounts     Account[]
+  sessions     Session[]
+}
+
+// NextAuth tables (Prisma adapter)
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model Event {
+  id               String    @id @default(cuid())
+  slug             String    @unique
+  googleEventId    String?   @unique
+  googleCalendarId String?
+  googleEtag       String?
+  googleHtmlLink   String?
+  title            String
+  description      String?
+  startsAt         DateTime
+  endsAt           DateTime
+  timezone         String    @default("America/New_York")
+  location         String?
+  locationUrl      String?
+  isVirtual        Boolean   @default(false)
+  meetingUrl       String?
+  category         String    @default("PANEL")   // see EVENT_CATEGORIES
+  coverImage       String?
+  status           String    @default("APPROVED") // PENDING | APPROVED | REJECTED | CANCELLED
+  capacity         Int?
+  visibility       String    @default("public") // public | members
+  source           String    @default("google") // google | submission | admin | seed
+  submittedById    String?
+  lastSyncedAt     DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  speakers         EventSpeaker[]
+  rsvps            Rsvp[]
+  resources        Resource[]
+
+  @@index([startsAt])
+  @@index([status, startsAt])
+  @@index([category, startsAt])
+}
+
+model Speaker {
+  id                     String   @id @default(cuid())
+  slug                   String   @unique
+  name                   String
+  photo                  String?
+  title                  String?
+  company                String?
+  bio                    String?
+  linkedinUrl            String?
+  isCbsAlum              Boolean  @default(false)
+  cbsClassYear           Int?
+  familyBusinessIndustry String?
+  generation             String?  // FOUNDER | G2 | G3_PLUS | NON_FAMILY_EXEC
+  region                 String?
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+
+  events                 EventSpeaker[]
+
+  @@index([isCbsAlum])
+}
+
+model EventSpeaker {
+  eventId   String
+  speakerId String
+  role      String?
+  order     Int     @default(0)
+
+  event     Event   @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  speaker   Speaker @relation(fields: [speakerId], references: [id], onDelete: Cascade)
+
+  @@id([eventId, speakerId])
+}
+
+model Rsvp {
+  id        String   @id @default(cuid())
+  eventId   String
+  userId    String
+  status    String   @default("GOING") // GOING | MAYBE | NOT_GOING | WAITLIST
+  attended  Boolean  @default(false)
+  notes     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, userId])
+  @@index([eventId, status])
+}
+
+model Resource {
+  id           String   @id @default(cuid())
+  eventId      String?
+  title        String
+  description  String?
+  type         String   // SLIDES | RECORDING | READING | CASE_STUDY | NOTES | LINK | OTHER
+  url          String
+  fileSize     Int?
+  accessLevel  String   @default("PUBLIC") // PUBLIC | MEMBERS | ATTENDEES
+  uploadedById String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  event        Event?   @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  uploadedBy   User?    @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+
+  @@index([eventId])
+  @@index([type])
+}
+
+model Submission {
+  id               String   @id @default(cuid())
+  status           String   @default("PENDING") // PENDING | APPROVED | REJECTED | CHANGES_REQUESTED
+  submitterName    String
+  submitterEmail   String
+  title            String
+  description      String
+  proposedStart    DateTime
+  proposedEnd      DateTime
+  timezone         String   @default("America/New_York")
+  category         String   @default("PANEL")
+  location         String?
+  isVirtual        Boolean  @default(false)
+  meetingUrl       String?
+  coverImage       String?
+  speakerNotes     String?
+  reviewerNotes    String?
+  reviewedAt       DateTime?
+  reviewedById     String?
+  publishedEventId String?  @unique
+  ipHash           String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  submitter        User?    @relation("Submitter", fields: [submitterId], references: [id], onDelete: SetNull)
+  submitterId      String?
+
+  @@index([status, createdAt])
+  @@index([submitterEmail, createdAt])
+}
+
+model SyncState {
+  id            String    @id @default(cuid())
+  calendarId    String    @unique
+  syncToken     String?
+  channelId     String?
+  resourceId    String?
+  channelExpiry DateTime?
+  lastFullSync  DateTime?
+  updatedAt     DateTime  @updatedAt
+}

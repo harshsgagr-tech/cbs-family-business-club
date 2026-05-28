@@ -1,0 +1,15 @@
+node_modules
+.next
+.vercel
+.env
+.env.local
+.env.*.local
+*.log
+.DS_Store
+.turbo
+prisma/.cache
+*.db
+*.db-journal
+coverage
+.idea
+.vscode

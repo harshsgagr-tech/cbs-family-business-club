@@ -1,0 +1,186 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Editorial light: warm off-white paper, deep ink, oxblood accent */
+    --background: 38 30% 97%;        /* warm cream paper */
+    --foreground: 220 25% 12%;       /* deep ink */
+
+    --card: 38 30% 99%;
+    --card-foreground: 220 25% 12%;
+
+    --muted: 38 16% 92%;
+    --muted-foreground: 220 12% 36%;
+
+    --border: 30 12% 86%;
+    --input: 30 12% 86%;
+    --ring: 350 55% 32%;
+
+    --primary: 220 35% 14%;          /* deep navy-ink for body CTAs */
+    --primary-foreground: 38 30% 97%;
+
+    --secondary: 38 16% 92%;
+    --secondary-foreground: 220 25% 12%;
+
+    --accent: 350 55% 32%;           /* oxblood — single accent */
+    --accent-foreground: 38 30% 97%;
+
+    --destructive: 0 60% 38%;
+    --destructive-foreground: 38 30% 97%;
+
+    /* Category tokens — muted, never neon */
+    --cat-panel: 215 35% 30%;        /* slate navy */
+    --cat-mixer: 25 55% 42%;         /* terracotta */
+    --cat-trek: 150 24% 30%;         /* deep moss */
+    --cat-social: 280 22% 38%;       /* plum */
+    --cat-workshop: 35 40% 38%;      /* burnt amber */
+    --cat-speaker: 350 45% 34%;      /* oxblood */
+    --cat-alumni: 200 28% 32%;       /* steel teal */
+
+    --radius: 0.5rem;
+  }
+
+  .dark {
+    /* Editorial dark: ink-on-graphite, warm but quiet */
+    --background: 220 18% 8%;
+    --foreground: 38 24% 92%;
+
+    --card: 220 18% 10%;
+    --card-foreground: 38 24% 92%;
+
+    --muted: 220 14% 14%;
+    --muted-foreground: 38 12% 64%;
+
+    --border: 220 12% 18%;
+    --input: 220 12% 18%;
+    --ring: 350 50% 60%;
+
+    --primary: 38 24% 92%;
+    --primary-foreground: 220 18% 10%;
+
+    --secondary: 220 14% 14%;
+    --secondary-foreground: 38 24% 92%;
+
+    --accent: 350 50% 60%;
+    --accent-foreground: 220 18% 8%;
+
+    --destructive: 0 55% 50%;
+    --destructive-foreground: 38 24% 92%;
+
+    --cat-panel: 215 35% 62%;
+    --cat-mixer: 25 55% 62%;
+    --cat-trek: 150 24% 60%;
+    --cat-social: 280 22% 66%;
+    --cat-workshop: 35 50% 62%;
+    --cat-speaker: 350 55% 66%;
+    --cat-alumni: 200 28% 62%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: "ss01", "ss02", "cv11";
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+
+  /* Editorial type defaults */
+  h1, h2, h3, h4 {
+    @apply font-serif;
+    font-feature-settings: "lnum", "ss01";
+  }
+
+  ::selection {
+    background: hsl(var(--accent) / 0.85);
+    color: hsl(var(--accent-foreground));
+  }
+}
+
+@layer components {
+  .container-editorial {
+    @apply mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-12;
+  }
+
+  .eyebrow {
+    @apply text-eyebrow uppercase font-sans font-medium text-muted-foreground;
+  }
+
+  .rule {
+    @apply h-px w-full bg-border;
+  }
+
+  .rule-strong {
+    @apply h-px w-full bg-foreground/15;
+  }
+
+  /* Drop-cap for editorial paragraphs */
+  .drop-cap::first-letter {
+    @apply font-serif float-left mr-2 mt-1 text-[3.5rem] leading-[0.85];
+  }
+
+  .link-underline {
+    @apply relative inline-flex items-center text-foreground transition-colors;
+    background-image: linear-gradient(currentColor, currentColor);
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    background-size: 100% 1px;
+  }
+  .link-underline:hover {
+    @apply text-accent;
+  }
+
+  .skeleton {
+    @apply relative overflow-hidden bg-muted;
+    background-image: linear-gradient(
+      90deg,
+      transparent,
+      hsl(var(--foreground) / 0.04),
+      transparent
+    );
+    background-size: 200% 100%;
+    @apply animate-shimmer;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  .text-pretty {
+    text-wrap: pretty;
+  }
+  .grain {
+    position: relative;
+  }
+  .grain::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.04;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='2'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.7 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+}
+
+/* Honor reduced motion globally */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
