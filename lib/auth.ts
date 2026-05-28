@@ -113,6 +113,7 @@ if (isDevAuthEnabled) {
 
 export const { auth, handlers, signIn, signOut } = NextAuth({
   adapter: PrismaAdapter(db),
+  trustHost: true,
   session: { strategy: "jwt" },
   pages: { signIn: "/sign-in" },
   providers,

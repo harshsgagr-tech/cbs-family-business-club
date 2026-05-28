@@ -1,6 +1,6 @@
 // CBS Family Business Club — data model
-// Local dev runs on SQLite (zero setup). For prod, switch provider to "postgresql"
-// and DATABASE_URL to a Neon/Supabase/Vercel Postgres URL.
+// Postgres (Neon / Vercel Postgres). For local-only SQLite, use branch `sqlite-dev`
+// and provider = "sqlite" — production requires postgres on Vercel.
 //
 // Enums are stored as strings so the same schema works on both engines; the
 // allowed values live in lib/categories.ts and the *_VALUES constants below.
@@ -10,7 +10,7 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
